@@ -2418,7 +2418,6 @@ function annualHint(node,i){
 const angleMeta={
  publicDebt:['人均政府债务','需同年政府总债务和年中人口。跨年财年缺对应人口时不折算。'],
  day:['政府日均利息','需完整年度利息与明确起止日。还本额及本息合计不作利息。'],
- privateDebt:['人均居民负债','缺同年纯住户部门负债总额和人口。仅有信贷或含非营利机构时不代算。'],
  bank:['人均银行存款','缺同年银行个人存款和人口。金融机构合计、现金及存款合计与全社会存款均不代用。'],
  globalShare:['全球 GDP 占比','需同年同口径本国 GDP 与全球 GDP。'],
 };
@@ -2449,15 +2448,6 @@ function angleData(){
  }
  for(const t of Object.keys(g.pop||{})){
   if(!dateOk(t))continue;
-  const a=get(c==='USA'?'ufaliab':'ohaliab',t);
-  if(a?.kind==='年末')per('privateDebt',t,a,'仅住户部门年末负债总额');
-  if(c==='SGP'){
-   const debt=get('sgq15',t+'-Q4');
-   if(debt?.kind==='季末存量'){
-    per('privateDebt',t,debt,'新加坡统计局住户部门第四季度末总负债（抵押贷款和个人贷款，原表百万新元 × 10⁶，含从事经济活动至少一年的外国人和非公司企业）');
-    if(out.privateDebt.at(-1)?.t===t)out.privateDebt.at(-1).caption='第四季度末 · 住户'
-   }
-  }
   if(c==='RUS'&&!(q.freq==='A'&&Number(q.at)<2017)){
    const balance=get('rcq9',t+'-Q4');
    if(balance?.kind==='季末存量'){
@@ -2523,12 +2513,6 @@ function angleData(){
 function angleEvidence(id){
  const c=q.c,vals=macro?.values?.[c]||{};
  const offer=(why,path,label)=>'<div class="angle-evidence"><span>'+esc(why)+'</span>'+(path?'<button type="button" data-pa="'+path+'">'+esc(label)+' →</button>':'')+'</div>';
- if(id==='privateDebt'&&!vals.ohaliab&&!vals.ufaliab&&!vals.sgq15){
-  if(c==='CHN'&&vals.cbsh3)return offer('人民银行列出住户金融负债，但未单列为住户服务的非营利机构，无法确认纯住户余额。','household.borrowing.cnstocks.cbsh3','查看资金存量表');
-  if(c==='RUS'&&vals.rcq83)return offer('央行住户表仅列主要金融工具。完整金融账户另含相关非营利机构。','household.borrowing.rcquarter.rcq83','查看主要工具负债');
-  if(vals.omaliab)return offer('可查的部门负债包含为住户服务的非营利机构，不能分离出纯住户总额。','household.assets.oma.omaliab','查看合并部门负债');
-  if(vals.hhcredit)return offer('已有信贷只覆盖部分金融工具，不能推算全部负债。','household.borrowing.hhcredit','查看居民部门信贷');
- }
  if(id==='bank'&&!vals.fasdep){
   if(c==='SGP'&&vals.sgq4)return offer('新加坡住户资产表把现金和存款合列，无法单独确定银行余额。','household.assets.sgwealth.sgq4','查看现金与存款');
   if(c==='MEX'&&vals.ohatrans)return offer('金融账户能分出存款，但交易对手没有单列银行。','household.assets.oha.ohadep','查看住户存款合计');
@@ -2563,7 +2547,7 @@ function anglePanel(){
   detail='<section id="angle-detail" tabindex="-1" aria-label="'+title+'"><div class="angle-head"><h3>'+title+'</h3><button type="button" data-pinangle="'+active+'" aria-pressed="'+pins.includes(active)+'">'+(pins.includes(active)?'取消置顶':'本机置顶')+'</button><button type="button" data-angle="'+active+'">收起</button></div>'+inner+'</section>'
  }
  function coinText(){return C[q.c].currency}
- return '<section class="angles" aria-label="趣味指标/Interesting numbers"><div class="angle-head"><h2>趣味指标/Interesting numbers</h2><div>'+choose('figures','五项数字')+(fixed.length?choose('pinned','置顶 '+fixed.length):'')+choose('hide',view==='hide'?'展开':'收起')+'</div></div>'+(view==='hide'?'':'<div class="angle-grid" style="--angle-cols:'+Math.max(1,Math.min(ids.length,5))+'">'+(samples||'<p>点击指标后可在本机置顶。</p>')+'</div>'+detail)+'</section>'
+ return '<section class="angles" aria-label="趣味指标/Interesting numbers"><div class="angle-head"><h2>趣味指标/Interesting numbers</h2><div>'+choose('figures','四项数字')+(fixed.length?choose('pinned','置顶 '+fixed.length):'')+choose('hide',view==='hide'?'展开':'收起')+'</div></div>'+(view==='hide'?'':'<div class="angle-grid" style="--angle-cols:'+Math.max(1,Math.min(ids.length,4))+'">'+(samples||'<p>点击指标后可在本机置顶。</p>')+'</div>'+detail)+'</section>'
 }
 app.addEventListener('click',e=>{
  const el=e.target.closest('[data-lens],[data-angle],[data-pinangle]');if(!el||q.page!=='overview')return;
